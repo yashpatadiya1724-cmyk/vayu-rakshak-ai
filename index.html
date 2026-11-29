@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VayuRakshak AI — Urban Air Quality & Hyperlocal Smog Defense Assistant</title>
+  <meta name="description" content="AI-Powered Urban Air Quality Assistant for Hack2skill / PromptWars Virtual Challenge 6. Real-time AQI tracking, personalized health profiles, safe outdoor windows & indoor smog defense hacks." />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN with Stitch Atmospheric Clarity Design System -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#061613",
+            "surface-dim": "#061613",
+            "surface-bright": "#2c3c39",
+            "surface-container-lowest": "#03110e",
+            "surface-container-low": "#0e1e1b",
+            "surface-container": "#13221f",
+            "surface-container-high": "#1d2d2a",
+            "surface-container-highest": "#283834",
+            "primary": "#4edea3",
+            "primary-container": "#10b981",
+            "on-primary": "#003824",
+            "secondary": "#ffb95f",
+            "secondary-container": "#ee9800",
+            "tertiary": "#ffb2b9",
+            "tertiary-container": "#ff778a",
+            "on-surface": "#d4e6e1",
+            "on-surface-variant": "#bbcabf",
+            "outline": "#86948a",
+            "outline-variant": "#3c4a42"
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            display: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #061613;
+        color: #d4e6e1;
+        font-family: 'Inter', sans-serif;
+      }
+    }
+    .glass-card {
+      background: rgba(19, 34, 31, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-hover:hover {
+      background: rgba(29, 45, 42, 0.85);
+      border-color: rgba(78, 222, 163, 0.25);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #061613; }
+    ::-webkit-scrollbar-thumb { background: #1d2d2a; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl border-b border-surface-container-highest">
+    <div class="h-16 max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-lg shadow-primary-container/20">
+            <span class="material-symbols-outlined text-on-primary text-[22px]">air</span>
+          </div>
+          <div>
+            <span class="font-display font-bold text-lg text-on-surface tracking-tight">VayuRakshak <span class="text-primary font-normal text-xs uppercase px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20">AI</span></span>
+            <span class="hidden sm:inline-block text-[10px] text-on-surface-variant block -mt-0.5">Urban Air Quality & Smog Defense</span>
+          </div>
+        </div>
+
+        <!-- City Dropdown -->
+        <div class="relative ml-2">
+          <select id="station-select" class="appearance-none bg-surface-container-high/90 border border-outline-variant hover:border-primary text-xs sm:text-sm text-on-surface rounded-lg pl-8 pr-8 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer transition-colors">
+            <!-- Populated via JS -->
+          </select>
+          <span class="material-symbols-outlined text-primary text-[18px] absolute left-2 top-2 pointer-events-none">location_on</span>
+          <span class="material-symbols-outlined text-on-surface-variant text-[16px] absolute right-2 top-2 pointer-events-none">expand_more</span>
+        </div>
+      </div>
+
+      <!-- Live Indicator & GitHub Link -->
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-primary border border-primary/20">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          <span class="text-xs font-semibold tracking-wider uppercase">Live Telemetry</span>
+        </div>
+        <a href="https://github.com/yashpatadiya1724-cmyk/vayu-rakshak-ai" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-xs text-on-surface transition-colors border border-outline-variant">
+          <span class="material-symbols-outlined text-[16px]">code</span>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN BODY -->
+  <main class="w-full pt-20 pb-16 flex-1 max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
+
+    <!-- HERO BANNER: HACK2SKILL / PROMPTWARS VIRTUAL CHALLENGE 6 -->
+    <div class="glass-card rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-l-4 border-primary">
+      <div class="flex items-center gap-3">
+        <span class="p-2 rounded-lg bg-primary/10 text-primary material-symbols-outlined text-2xl">eco</span>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-lg text-on-surface">PromptWars: Virtual — Challenge 6 Solution</h1>
+          <p class="text-xs sm:text-sm text-on-surface-variant">Autonomous Urban Smog Mitigation & Citizen Health Guidance powered by Open-Meteo & Stitch UI.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-[11px] text-on-surface-variant font-mono">NEP 2020 × Smart City Mission</span>
+      </div>
+    </div>
+
+    <!-- SECTION 1: LIVE AQI HERO & POLLUTANTS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      
+      <!-- AQI GAUGEMETER CARD -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-on-surface-variant relative z-10">
+          <div class="flex items-center gap-2">
+            <span id="aqi-pulse-dot" class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+            <span class="font-semibold uppercase tracking-wider text-[11px]">Real-Time Air Quality Index</span>
+          </div>
+          <span id="telemetry-time" class="font-mono text-[11px]">Updated live</span>
+        </div>
+
+        <!-- ARC SVG GAUGE -->
+        <div class="my-6 flex flex-col items-center justify-center relative z-10">
+          <div class="relative w-64 h-40 flex items-end justify-center">
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 220 130">
+              <defs>
+                <linearGradient id="aqiArcGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+                  <stop offset="0%" stop-color="#4edea3" />
+                  <stop offset="35%" stop-color="#eab308" />
+                  <stop offset="65%" stop-color="#ffb95f" />
+                  <stop offset="100%" stop-color="#ff778a" />
+                </linearGradient>
+              </defs>
+              <path class="text-surface-container-highest" d="M 20 115 A 90 90 0 0 1 200 115" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="14" />
+              <path id="aqi-arc-path" d="M 20 115 A 90 90 0 0 1 200 115" fill="none" stroke="url(#aqiArcGrad)" stroke-dasharray="282.7" stroke-dashoffset="120" stroke-linecap="round" stroke-width="14" class="transition-all duration-1000" />
+            </svg>
+            <div class="absolute bottom-1 flex flex-col items-center text-center">
+              <span id="aqi-score" class="font-display font-extrabold text-5xl sm:text-6xl text-on-surface tabular-nums">--</span>
+              <span class="text-xs font-bold text-secondary uppercase tracking-widest mt-0.5">US AQI (CPCB Aligned)</span>
+            </div>
+          </div>
+
+          <div id="aqi-badge-container" class="mt-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/15 text-secondary border border-secondary/30 text-xs font-semibold">
+            <span class="material-symbols-outlined text-[16px]">warning</span>
+            <span id="aqi-badge-text">Calculating...</span>
+          </div>
+        </div>
+
+        <!-- DOMINANT POLLUTANT CALLOUT -->
+        <div class="bg-surface-container-high/80 rounded-xl p-3.5 flex items-center justify-between relative z-10 border border-outline-variant">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">blur_on</span>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase font-bold text-on-surface-variant">Dominant Toxicant</p>
+              <p class="text-sm font-semibold text-on-surface">PM2.5 (Respirable Particles)</p>
+            </div>
+          </div>
+          <span id="pm25-callout" class="font-mono text-sm font-bold text-secondary">-- µg/m³</span>
+        </div>
+      </div>
+
+      <!-- PARTICULATE & VULNERABLE PROFILE TABS -->
+      <div class="lg:col-span-7 flex flex-col gap-5 justify-between">
+        
+        <!-- PM2.5 & PM10 DUAL CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- PM2.5 Card -->
+          <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3 transition-all">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-secondary"></span> PM2.5 Fine Dust
+                </span>
+                <p id="pm25-val" class="text-2xl font-bold font-mono text-on-surface mt-1">-- <span class="text-xs font-normal text-on-surface-variant">µg/m³</span></p>
+              </div>
+              <span id="pm25-who-pill" class="px-2 py-0.5 rounded-full bg-secondary/15 text-secondary text-xs font-bold font-mono">--x WHO</span>
+            </div>
+            <div>
+              <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                <div id="pm25-bar" class="h-full rounded-full bg-secondary transition-all duration-700" style="width: 50%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-on-surface-variant mt-1.5">
+                <span>WHO 24h Cap: 15 µg/m³</span>
+                <span id="pm25-severity" class="text-secondary font-semibold">Elevated</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PM10 Card -->
+          <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3 transition-all">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span> PM10 Coarse Dust
+                </span>
+                <p id="pm10-val" class="text-2xl font-bold font-mono text-on-surface mt-1">-- <span class="text-xs font-normal text-on-surface-variant">µg/m³</span></p>
+              </div>
+              <span id="pm10-who-pill" class="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-xs font-bold font-mono">--x WHO</span>
+            </div>
+            <div>
+              <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                <div id="pm10-bar" class="h-full rounded-full bg-primary transition-all duration-700" style="width: 40%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-on-surface-variant mt-1.5">
+                <span>WHO 24h Cap: 45 µg/m³</span>
+                <span id="pm10-severity" class="text-primary font-semibold">Moderate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VULNERABLE PROFILE SELECTOR -->
+        <div class="glass-card rounded-xl p-5 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Household Health Presets</span>
+              <h2 class="font-display font-bold text-base text-on-surface">Targeted Exposure Vulnerability</h2>
+            </div>
+            <!-- Profile Switcher Pills -->
+            <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg border border-outline-variant/60" id="profile-btn-group">
+              <button class="profile-tab px-3 py-1 rounded-md text-xs font-medium transition-all bg-primary-container text-on-primary font-bold shadow" data-profile="asthmatic">
+                Asthmatic
+              </button>
+              <button class="profile-tab px-3 py-1 rounded-md text-xs font-medium transition-all text-on-surface-variant hover:text-on-surface" data-profile="infant">
+                Infant
+              </button>
+              <button class="profile-tab px-3 py-1 rounded-md text-xs font-medium transition-all text-on-surface-variant hover:text-on-surface" data-profile="elderly">
+                Elderly
+              </button>
+              <button class="profile-tab px-3 py-1 rounded-md text-xs font-medium transition-all text-on-surface-variant hover:text-on-surface" data-profile="commuter">
+                Commuter
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-high/60 rounded-lg p-3.5 flex items-start gap-3 border border-outline-variant">
+            <div class="w-10 h-10 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+              <span id="prof-icon" class="material-symbols-outlined text-2xl">pulmonology</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="prof-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-secondary/20 text-secondary">Severe Bronchial Trigger</span>
+                <span id="prof-title" class="text-xs font-bold text-on-surface">Asthmatic & Respiratory Patients</span>
+              </div>
+              <p id="prof-desc" class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                Carry fast-acting rescue inhaler. Strictly wear fitted N95 respirator when commuting; avoid intense outdoor workouts until midday solar mixing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: 24-HOUR DISPERSION FORECAST -->
+    <section class="glass-card rounded-xl p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Atmospheric Ventilation Dynamics</span>
+          <h2 class="font-display font-bold text-base sm:text-lg text-on-surface">Safe Outdoor Hours Timeline (24h Dispersion)</h2>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span class="flex items-center gap-1 text-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span> Safe Window</span>
+          <span class="flex items-center gap-1 text-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span> Moderate</span>
+          <span class="flex items-center gap-1 text-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span> Peak Smog Inversion</span>
+        </div>
+      </div>
+
+      <!-- 24-Hour Bar Graph -->
+      <div class="flex flex-col gap-2">
+        <div id="timeline-bars" class="grid grid-cols-12 sm:grid-cols-24 gap-1 h-14 items-end pt-2">
+          <!-- Injected via JS -->
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-on-surface-variant font-mono">
+          <span>12 AM</span>
+          <span>6 AM</span>
+          <span class="text-primary font-bold">12 PM – 4 PM (Optimal Window)</span>
+          <span>6 PM</span>
+          <span>11 PM</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INDOOR HACKS & BILINGUAL AI ADVISORY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      
+      <!-- INDOOR SMOG DEFENSE HACKS -->
+      <div class="lg:col-span-5 glass-card rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Household Clean Air Protocol</span>
+            <h2 class="font-display font-bold text-base text-on-surface">Indoor Air Purification Hacks</h2>
+          </div>
+          <span id="hacks-counter" class="px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-bold font-mono">3 / 5 Active</span>
+        </div>
+
+        <div id="hacks-list" class="flex flex-col gap-2.5">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <!-- BILINGUAL AI SMOG ADVISORY -->
+      <div class="lg:col-span-7 glass-card rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg">auto_awesome</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Bilingual Generative Intelligence</span>
+              <h2 class="font-display font-bold text-base text-on-surface">AI Smog Advisory (AI सलाह)</h2>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg border border-outline-variant">
+            <button class="lang-tab px-2.5 py-1 rounded text-xs font-bold bg-primary-container text-on-primary transition-colors" data-lang="both">Dual View</button>
+            <button class="lang-tab px-2.5 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors" data-lang="en">English</button>
+            <button class="lang-tab px-2.5 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors" data-lang="hi">हिन्दी</button>
+            <button id="tts-btn" class="ml-1 p-1 rounded hover:bg-surface-container text-primary" title="Listen voice advisory">
+              <span class="material-symbols-outlined text-[18px]">volume_up</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bilingual Card Grid -->
+        <div id="advisory-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+          <div id="adv-box-en" class="bg-surface-container-high/70 rounded-xl p-4 flex flex-col justify-between gap-3 border border-outline-variant">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-secondary tracking-wider">English Advisory</span>
+              <p id="adv-text-en" class="text-xs sm:text-sm text-on-surface leading-relaxed mt-1">Generating AI recommendations...</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-primary text-xs font-medium">
+              <span class="material-symbols-outlined text-[16px]">masks</span>
+              <span id="mask-en">N95 Mask recommended outdoors</span>
+            </div>
+          </div>
+
+          <div id="adv-box-hi" class="bg-surface-container-high/70 rounded-xl p-4 flex flex-col justify-between gap-3 border border-outline-variant">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-secondary tracking-wider">हिन्दी सलाह (Hindi)</span>
+              <p id="adv-text-hi" class="text-xs sm:text-sm text-on-surface leading-relaxed mt-1">सलाह तैयार हो रही है...</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-primary text-xs font-medium">
+              <span class="material-symbols-outlined text-[16px]">masks</span>
+              <span id="mask-hi">बाहर जाते समय N95 मास्क पहनें</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-on-surface-variant flex items-center justify-between border-t border-outline-variant pt-2">
+          <span>Model: Gemini 3.8 Flash (Vibe-Coded Intent Engine)</span>
+          <span>Advisories calibrated to CPCB & WHO Standards</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: COMMUTE RESPIRATORY DOSE & EMISSIONS CALCULATOR -->
+    <section class="glass-card rounded-xl p-5 sm:p-6 flex flex-col gap-4">
+      <div>
+        <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Micro-Exposure & Emission Optimization</span>
+        <h2 class="font-display font-bold text-base sm:text-lg text-on-surface">Commute Respiratory Dose & Carbon Calculator</h2>
+        <p class="text-xs text-on-surface-variant mt-0.5">Calculates personal inhaled PM2.5 microgram burden across transit modes for daily city travels.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        <!-- Input Sliders -->
+        <div class="md:col-span-5 flex flex-col gap-4 bg-surface-container-high/60 p-4 rounded-xl border border-outline-variant">
+          <div>
+            <div class="flex justify-between text-xs font-semibold">
+              <span>One-Way Travel Distance</span>
+              <span id="dist-display" class="font-mono text-primary font-bold">12 km</span>
+            </div>
+            <input id="dist-slider" type="range" min="2" max="40" value="12" step="1" class="w-full accent-primary mt-2 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-on-surface-variant mt-1 font-mono">
+              <span>2 km</span>
+              <span>20 km</span>
+              <span>40 km</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold block mb-1.5">Select Your Current Transit Mode</label>
+            <div class="grid grid-cols-3 gap-2" id="commute-modes">
+              <button class="mode-btn px-2 py-2 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-xs flex flex-col items-center gap-1 transition-all" data-mode="two_wheeler">
+                <span class="material-symbols-outlined text-lg text-red-400">two_wheeler</span>
+                <span class="text-[10px]">Two-Wheeler</span>
+              </button>
+              <button class="mode-btn px-2 py-2 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-xs flex flex-col items-center gap-1 transition-all active-mode border-primary bg-primary/10" data-mode="metro">
+                <span class="material-symbols-outlined text-lg text-primary">subway</span>
+                <span class="text-[10px] font-bold">Metro Rail</span>
+              </button>
+              <button class="mode-btn px-2 py-2 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-xs flex flex-col items-center gap-1 transition-all" data-mode="ac_bus">
+                <span class="material-symbols-outlined text-lg text-blue-400">directions_bus</span>
+                <span class="text-[10px]">Electric Bus</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outcome Metrics -->
+        <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-surface-container-high/70 p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
+            <span class="text-[11px] text-on-surface-variant font-medium">Inhaled Toxic Dose</span>
+            <p id="dose-val" class="text-2xl font-mono font-bold text-primary mt-2">-- <span class="text-xs font-normal">µg</span></p>
+            <span id="dose-safety" class="text-[10px] font-bold uppercase mt-1 text-primary">Safe Profile</span>
+          </div>
+
+          <div class="bg-surface-container-high/70 p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
+            <span class="text-[11px] text-on-surface-variant font-medium">Smog Avoided (vs Bike)</span>
+            <p id="dose-saved" class="text-2xl font-mono font-bold text-secondary mt-2">-- <span class="text-xs font-normal">µg</span></p>
+            <span id="pct-saved" class="text-[10px] font-bold uppercase mt-1 text-secondary">78% Lower Exposure</span>
+          </div>
+
+          <div class="bg-surface-container-high/70 p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
+            <span class="text-[11px] text-on-surface-variant font-medium">Carbon Emission</span>
+            <p id="co2-val" class="text-2xl font-mono font-bold text-on-surface mt-2">-- <span class="text-xs font-normal">kg CO₂e</span></p>
+            <span class="text-[10px] font-semibold text-primary mt-1">Clean Public Transit</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="w-full bg-surface-container-lowest border-t border-surface-container-highest py-6 text-on-surface-variant text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>© 2026 VayuRakshak AI — Hack2skill / PromptWars Virtual Challenge 6 Submission</span>
+      </div>
+      <div class="flex items-center gap-4 font-mono text-[11px]">
+        <span>Stitch Project ID: 14457799847939558012</span>
+        <span>•</span>
+        <span>Designed by Yash Patadiya</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CLIENT SCRIPTS & MODULE INTEGRATION -->
+  <script type="module">
+    import { URBAN_STATIONS } from './src/config/stations.js';
+    import { fetchAirQuality, calculateWhoRatio, findSafeOutdoorWindows } from './src/services/aqiService.js';
+    import { VULNERABLE_PROFILES, INDOOR_HACKS, generateAiSmogAdvisory } from './src/services/advisoryEngine.js';
+    import { calculateInhaledDose, getCommuteShiftRecommendation } from './src/services/commuteCalculator.js';
+
+    let currentStation = URBAN_STATIONS[0];
+    let currentAirData = null;
+    let selectedProfile = 'asthmatic';
+    let selectedMode = 'metro';
+    let selectedDistance = 12;
+
+    // 1. Initialize Station Dropdown
+    const stationSelect = document.getElementById('station-select');
+    URBAN_STATIONS.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.city} — ${s.name}`;
+      stationSelect.appendChild(opt);
+    });
+
+    stationSelect.addEventListener('change', (e) => {
+      const found = URBAN_STATIONS.find(s => s.id === e.target.value);
+      if (found) {
+        currentStation = found;
+        loadAirData();
+      }
+    });
+
+    // 2. Load & Render Telemetry
+    async function loadAirData() {
+      document.getElementById('aqi-score').textContent = '...';
+      currentAirData = await fetchAirQuality(currentStation.lat, currentStation.lon, currentStation);
+
+      // Render AQI Meter
+      const aqi = currentAirData.aqi;
+      document.getElementById('aqi-score').textContent = aqi;
+      const cat = currentAirData.category;
+      document.getElementById('aqi-badge-text').textContent = `${cat.label} (${cat.labelHi})`;
+      document.getElementById('aqi-badge-container').style.borderColor = cat.color;
+      document.getElementById('aqi-badge-container').style.color = cat.color;
+
+      // Arc Dash Offset: 282.7 is empty, 0 is full. Max AQI ~ 400
+      const dashoffset = Math.max(0, 282.7 - (Math.min(aqi, 400) / 400) * 282.7);
+      document.getElementById('aqi-arc-path').style.strokeDashoffset = dashoffset;
+      document.getElementById('pm25-callout').textContent = `${currentAirData.pm25} µg/m³`;
+
+      // Render PM2.5 & PM10
+      document.getElementById('pm25-val').innerHTML = `${currentAirData.pm25} <span class="text-xs font-normal text-on-surface-variant">µg/m³</span>`;
+      document.getElementById('pm25-who-pill').textContent = `${currentAirData.whoPm25.ratio}x WHO`;
+      document.getElementById('pm25-bar').style.width = `${Math.min(100, (currentAirData.pm25 / 150) * 100)}%`;
+
+      document.getElementById('pm10-val').innerHTML = `${currentAirData.pm10} <span class="text-xs font-normal text-on-surface-variant">µg/m³</span>`;
+      document.getElementById('pm10-who-pill').textContent = `${currentAirData.whoPm10.ratio}x WHO`;
+      document.getElementById('pm10-bar').style.width = `${Math.min(100, (currentAirData.pm10 / 250) * 100)}%`;
+
+      document.getElementById('telemetry-time').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      // Render 24h Timeline
+      renderTimeline(currentAirData.hourlyAqi);
+
+      // Render Advisory
+      renderAdvisory();
+
+      // Render Commute Calc
+      renderCommute();
+    }
+
+    // 3. Render 24-Hour Dispersion Timeline
+    function renderTimeline(hourly) {
+      const container = document.getElementById('timeline-bars');
+      container.innerHTML = '';
+      const list = (hourly && hourly.length >= 24) ? hourly : [150, 160, 170, 180, 190, 200, 210, 180, 160, 140, 110, 90, 75, 70, 72, 80, 95, 120, 145, 165, 185, 195, 180, 160];
+
+      list.slice(0, 24).forEach((val, hour) => {
+        const bar = document.createElement('div');
+        const heightPct = Math.min(100, Math.max(20, (val / 300) * 100));
+        bar.style.height = `${heightPct}%`;
+        bar.className = 'rounded transition-all duration-300 hover:opacity-75 cursor-pointer';
+
+        if (val <= 100) {
+          bar.className += ' bg-primary-container';
+        } else if (val <= 170) {
+          bar.className += ' bg-secondary-container';
+        } else {
+          bar.className += ' bg-tertiary-container';
+        }
+
+        const hourStr = hour % 12 || 12;
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        bar.title = `${hourStr} ${ampm} — AQI ${val}`;
+        container.appendChild(bar);
+      });
+    }
+
+    // 4. Vulnerable Profiles Setup
+    const profileTabs = document.querySelectorAll('.profile-tab');
+    profileTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        profileTabs.forEach(t => {
+          t.className = 'profile-tab px-3 py-1 rounded-md text-xs font-medium transition-all text-on-surface-variant hover:text-on-surface';
+        });
+        tab.className = 'profile-tab px-3 py-1 rounded-md text-xs font-medium transition-all bg-primary-container text-on-primary font-bold shadow';
+        selectedProfile = tab.getAttribute('data-profile');
+        updateProfileUI();
+        renderAdvisory();
+      });
+    });
+
+    function updateProfileUI() {
+      const p = VULNERABLE_PROFILES[selectedProfile] || VULNERABLE_PROFILES.asthmatic;
+      document.getElementById('prof-icon').textContent = p.icon;
+      document.getElementById('prof-badge').textContent = p.riskLevel;
+      document.getElementById('prof-title').textContent = `${p.title} (${p.titleHi})`;
+      document.getElementById('prof-desc').textContent = p.precautions[0] + ' ' + p.precautions[1];
+    }
+
+    // 5. Indoor Air Hacks Checklist
+    const hacksList = document.getElementById('hacks-list');
+    INDOOR_HACKS.forEach((hack, idx) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'hack-row w-full text-left bg-surface-container-high/70 hover:bg-surface-container-highest rounded-lg p-3 flex items-center justify-between gap-3 border border-outline-variant transition-colors';
+      item.setAttribute('data-active', idx < 3 ? 'true' : 'false');
+
+      item.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]">${hack.icon}</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-on-surface truncate">${hack.title}</p>
+            <p class="text-[11px] text-on-surface-variant truncate">${hack.impact}</p>
+          </div>
+        </div>
+        <span class="hack-icon material-symbols-outlined text-lg ${idx < 3 ? 'text-primary' : 'text-outline'}">
+          ${idx < 3 ? 'check_circle' : 'radio_button_unchecked'}
+        </span>
+      `;
+
+      item.addEventListener('click', () => {
+        const isActive = item.getAttribute('data-active') === 'true';
+        item.setAttribute('data-active', isActive ? 'false' : 'true');
+        const icon = item.querySelector('.hack-icon');
+        icon.textContent = isActive ? 'radio_button_unchecked' : 'check_circle';
+        icon.className = `hack-icon material-symbols-outlined text-lg ${isActive ? 'text-outline' : 'text-primary'}`;
+        updateHacksProgress();
+      });
+
+      hacksList.appendChild(item);
+    });
+
+    function updateHacksProgress() {
+      const all = document.querySelectorAll('.hack-row');
+      const active = document.querySelectorAll('.hack-row[data-active="true"]');
+      document.getElementById('hacks-counter').textContent = `${active.length} / ${all.length} Active`;
+    }
+
+    // 6. Bilingual AI Advisory
+    function renderAdvisory() {
+      const aqi = currentAirData ? currentAirData.aqi : 168;
+      const adv = generateAiSmogAdvisory(aqi, selectedProfile, currentStation.city);
+
+      document.getElementById('adv-text-en').textContent = adv.english;
+      document.getElementById('adv-text-hi').textContent = adv.hindi;
+      document.getElementById('mask-en').textContent = adv.maskMandatory ? 'Mandatory fitted N95 respirator' : 'Light cloth mask or natural airflow';
+      document.getElementById('mask-hi').textContent = adv.maskMandatory ? 'बाहर जाते समय N95 मास्क अनिवार्य' : 'सामान्य वायु; हल्की सुरक्षा पर्याप्त';
+    }
+
+    // Language Toggle
+    const langTabs = document.querySelectorAll('.lang-tab');
+    langTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        langTabs.forEach(b => b.className = 'lang-tab px-2.5 py-1 rounded text-xs text-on-surface-variant hover:text-on-surface transition-colors');
+        btn.className = 'lang-tab px-2.5 py-1 rounded text-xs font-bold bg-primary-container text-on-primary transition-colors';
+        const lang = btn.getAttribute('data-lang');
+        const boxEn = document.getElementById('adv-box-en');
+        const boxHi = document.getElementById('adv-box-hi');
+        const container = document.getElementById('advisory-container');
+
+        if (lang === 'both') {
+          boxEn.classList.remove('hidden');
+          boxHi.classList.remove('hidden');
+          container.className = 'grid grid-cols-1 md:grid-cols-2 gap-4 flex-1';
+        } else if (lang === 'en') {
+          boxEn.classList.remove('hidden');
+          boxHi.classList.add('hidden');
+          container.className = 'grid grid-cols-1 gap-4 flex-1';
+        } else {
+          boxEn.classList.add('hidden');
+          boxHi.classList.remove('hidden');
+          container.className = 'grid grid-cols-1 gap-4 flex-1';
+        }
+      });
+    });
+
+    // Web Speech API Voice Reading
+    document.getElementById('tts-btn').addEventListener('click', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const text = document.getElementById('adv-text-en').textContent;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      } else {
+        alert('Speech Synthesis not supported in this browser.');
+      }
+    });
+
+    // 7. Commute Calculator
+    const distSlider = document.getElementById('dist-slider');
+    distSlider.addEventListener('input', (e) => {
+      selectedDistance = Number(e.target.value);
+      document.getElementById('dist-display').textContent = `${selectedDistance} km`;
+      renderCommute();
+    });
+
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => {
+          b.className = 'mode-btn px-2 py-2 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-xs flex flex-col items-center gap-1 transition-all';
+        });
+        btn.className = 'mode-btn px-2 py-2 rounded-lg bg-surface-container border border-primary bg-primary/10 text-xs flex flex-col items-center gap-1 transition-all active-mode font-bold';
+        selectedMode = btn.getAttribute('data-mode');
+        renderCommute();
+      });
+    });
+
+    function renderCommute() {
+      const pm25 = currentAirData ? currentAirData.pm25 : 84;
+      const res = calculateInhaledDose(pm25, selectedDistance, selectedMode);
+      const shift = getCommuteShiftRecommendation(selectedDistance, pm25);
+
+      document.getElementById('dose-val').innerHTML = `${res.inhaledDoseUg} <span class="text-xs font-normal">µg</span>`;
+      document.getElementById('dose-safety').textContent = res.safetyRating;
+      document.getElementById('dose-safety').className = `text-[10px] font-bold uppercase mt-1 ${res.safetyRating === 'SAFE' ? 'text-primary' : (res.safetyRating === 'MODERATE' ? 'text-secondary' : 'text-red-400')}`;
+
+      document.getElementById('dose-saved').innerHTML = `${shift.doseReductionUg} <span class="text-xs font-normal">µg</span>`;
+      document.getElementById('pct-saved').textContent = `${shift.reductionPercent}% Lower Exposure`;
+      document.getElementById('co2-val').innerHTML = `${res.carbonFootprintKg} <span class="text-xs font-normal">kg</span>`;
+    }
+
+    // Initial Trigger
+    loadAirData();
+    updateProfileUI();
+  </script>
+</body>
+</html>

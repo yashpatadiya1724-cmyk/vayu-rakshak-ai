@@ -1,0 +1,24 @@
+{
+  "name": "vayu-rakshak-ai",
+  "version": "1.0.0",
+  "description": "VayuRakshak AI — Real-Time Urban Air Quality Assistant & Hyperlocal Smog Defense System for Hack2skill / PromptWars Virtual Challenge 6",
+  "type": "module",
+  "main": "src/services/aqiService.js",
+  "scripts": {
+    "test": "node test/aqi_service_test.js",
+    "start": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "air-quality",
+    "urban-smog",
+    "aqi-forecast",
+    "hack2skill",
+    "promptwars",
+    "pm25-pm10",
+    "stitch-ui",
+    "health-advisory",
+    "google-build-with-ai"
+  ],
+  "author": "Yash Patadiya <yashpatadiya1724@gmail.com>",
+  "license": "MIT"
+}
